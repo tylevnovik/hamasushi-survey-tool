@@ -1,6 +1,12 @@
-//! Single-binary Hamasushi survey solver & embedded drag-and-drop desktop app.
+//! Native Windows app, command-line solver and optional embedded web server.
+#![cfg_attr(
+    all(windows, not(debug_assertions), not(feature = "capture")),
+    windows_subsystem = "windows"
+)]
 
 mod common;
+#[cfg(windows)]
+mod desktop;
 mod qr;
 mod server;
 mod solver;
@@ -61,7 +67,10 @@ fn solve_direct(target: &str, json_output: bool, pause_on_exit: bool) -> ExitCod
             } else {
                 println!("========================================================");
                 println!("运行状态: {} (成功: {})", res.status, res.success);
-                println!("最终进度: {} | 共经历页面: {} | 耗时: {} ms", res.progress, res.pages_visited, res.elapsed_ms);
+                println!(
+                    "最终进度: {} | 共经历页面: {} | 耗时: {} ms",
+                    res.progress, res.pages_visited, res.elapsed_ms
+                );
                 if let Some(code) = &res.code {
                     println!("提取到的验证码: {code}");
                 }
@@ -73,7 +82,11 @@ fn solve_direct(target: &str, json_output: bool, pause_on_exit: bool) -> ExitCod
                 println!("按回车键退出...");
                 let _ = io::stdin().lock().read_line(&mut String::new());
             }
-            if res.success { ExitCode::SUCCESS } else { ExitCode::from(1) }
+            if res.success {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::from(1)
+            }
         }
         Err(err) => {
             eprintln!("执行失败: {err}");
@@ -89,19 +102,36 @@ fn solve_direct(target: &str, json_output: bool, pause_on_exit: bool) -> ExitCod
 fn print_help() {
     println!("滨寿司小票问卷工具 (Rust 单文件免安装版)");
     println!("用法:");
-    println!("  hamasushi-tool.exe                  直接启动桌面拖拽窗口（默认）");
-    println!("  hamasushi-tool.exe <照片路径|链接|RCN> 直接识别并提取验证码");
+    println!("  hamasushi-tool.exe                  启动桌面窗口（Windows 原生界面）");
+    println!("  hamasushi-tool.exe <照片路径>       在 Windows 原生窗口中识别小票");
+    println!("  hamasushi-tool.exe <链接|RCN>       命令行直接提取验证码");
     println!("选项:");
+    println!("  --web             使用原有本地网页界面");
     println!("  --port <端口>     指定本地服务端口（默认自动分配）");
     println!("  --lan             允许同一局域网手机访问");
     println!("  --no-browser      仅启动服务，不自动打开窗口");
     println!("  --solve <目标>    命令行直跑指定链接/编号/图片");
     println!("  --json            命令行直跑时输出 JSON");
+    println!("  -V, --version     显示版本");
     println!("  -h, --help        显示帮助");
 }
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
+    #[cfg(windows)]
+    {
+        if args.is_empty() || (args.len() == 1 && is_image_path(&args[0])) {
+            desktop::run(args.first().map(std::path::PathBuf::from));
+            return ExitCode::SUCCESS;
+        }
+        // The release binary uses the GUI subsystem so Explorer never opens a console.
+        // Keep terminal output for CLI and web-server invocations.
+        #[cfg(all(not(debug_assertions), not(feature = "capture")))]
+        unsafe {
+            use windows::Win32::System::Console::{ATTACH_PARENT_PROCESS, AttachConsole};
+            let _ = AttachConsole(ATTACH_PARENT_PROCESS);
+        }
+    }
     let mut port: u16 = 0;
     let mut lan = false;
     let mut no_browser = false;
@@ -112,10 +142,15 @@ fn main() -> ExitCode {
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
+            "-V" | "--version" => {
+                println!("{} {}", env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"));
+                return ExitCode::SUCCESS;
+            }
             "-h" | "--help" => {
                 print_help();
                 return ExitCode::SUCCESS;
             }
+            "--web" => {}
             "--lan" => lan = true,
             "--no-browser" => no_browser = true,
             "--json" => json_output = true,

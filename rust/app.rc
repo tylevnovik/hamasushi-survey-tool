@@ -1,0 +1,25 @@
+1 ICON "assets/icon.ico"
+2 RCDATA "assets/NOTICE.txt"
+
+1 VERSIONINFO
+FILEVERSION APP_MAJOR,APP_MINOR,APP_PATCH,0
+PRODUCTVERSION APP_MAJOR,APP_MINOR,APP_PATCH,0
+FILEOS 0x40004
+FILETYPE 1
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "FileDescription", "Hamasushi Survey Tool\0"
+            VALUE "FileVersion", APP_VERSION
+            VALUE "OriginalFilename", "hamasushi-tool.exe\0"
+            VALUE "ProductName", "Hamasushi Survey Tool\0"
+            VALUE "ProductVersion", APP_VERSION
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

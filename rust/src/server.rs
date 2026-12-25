@@ -61,11 +61,19 @@ fn handle_solve_url(req: &mut Request) -> Response<std::io::Cursor<Vec<u8>>> {
     };
     let parsed: SolveUrlBody = match serde_json::from_slice(&body) {
         Ok(v) => v,
-        Err(_) => return json_response(400, json!({ "success": false, "error": "无效的 JSON 请求格式。" })),
+        Err(_) => {
+            return json_response(
+                400,
+                json!({ "success": false, "error": "无效的 JSON 请求格式。" }),
+            );
+        }
     };
     let target = parsed.url.unwrap_or_default();
     if target.trim().is_empty() {
-        return json_response(400, json!({ "success": false, "error": "请提供问卷链接或 RCN 小票编号。" }));
+        return json_response(
+            400,
+            json!({ "success": false, "error": "请提供问卷链接或 RCN 小票编号。" }),
+        );
     }
     match solve_survey_http(&target, parsed.comment.as_deref(), 35) {
         Ok(res) => json_response(200, serde_json::to_value(res).unwrap()),
@@ -89,12 +97,20 @@ fn handle_solve_image(req: &mut Request) -> Response<std::io::Cursor<Vec<u8>>> {
     let (image_bytes, comment) = if content_type.contains("application/json") {
         let parsed: SolveImageBody = match serde_json::from_slice(&body) {
             Ok(v) => v,
-            Err(_) => return json_response(400, json!({ "success": false, "error": "无效的图片 JSON 请求。" })),
+            Err(_) => {
+                return json_response(
+                    400,
+                    json!({ "success": false, "error": "无效的图片 JSON 请求。" }),
+                );
+            }
         };
         let raw_b64 = parsed.image_base64.unwrap_or_default();
         let trimmed = raw_b64.trim();
         let b64_part = if trimmed.starts_with("data:") {
-            trimmed.split_once(',').map(|(_, after)| after).unwrap_or("")
+            trimmed
+                .split_once(',')
+                .map(|(_, after)| after)
+                .unwrap_or("")
         } else {
             trimmed
         };
@@ -103,12 +119,20 @@ fn handle_solve_image(req: &mut Request) -> Response<std::io::Cursor<Vec<u8>>> {
         }
         match base64::engine::general_purpose::STANDARD.decode(b64_part) {
             Ok(bytes) => (bytes, parsed.comment),
-            Err(e) => return json_response(400, json!({ "success": false, "error": format!("Base64 解码失败: {e}") })),
+            Err(e) => {
+                return json_response(
+                    400,
+                    json!({ "success": false, "error": format!("Base64 解码失败: {e}") }),
+                );
+            }
         }
     } else if !body.is_empty() {
         (body, None)
     } else {
-        return json_response(400, json!({ "success": false, "error": "上传图片内容为空。" }));
+        return json_response(
+            400,
+            json!({ "success": false, "error": "上传图片内容为空。" }),
+        );
     };
 
     let candidates = match decode_qr_from_bytes(&image_bytes) {
@@ -185,8 +209,8 @@ fn launch_desktop_window(url: &str) {
 }
 
 fn pick_free_port(host: &str) -> Result<u16, String> {
-    let listener = TcpListener::bind(format!("{host}:0"))
-        .map_err(|e| format!("无法绑定端口: {e}"))?;
+    let listener =
+        TcpListener::bind(format!("{host}:0")).map_err(|e| format!("无法绑定端口: {e}"))?;
     Ok(listener.local_addr().map_err(|e| e.to_string())?.port())
 }
 

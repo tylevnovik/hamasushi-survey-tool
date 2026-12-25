@@ -1,0 +1,33 @@
+/* Night view of the same bay. Keep the moon, snow and water reflections luminous. */
+#stars { opacity: .85 }
+#sky stop { stop-color: #0b1c40 }
+#sky stop[offset=".48"] { stop-color: #263e75 }
+#sky stop[offset=".86"] { stop-color: #657fb0 }
+#sky stop[offset="1"] { stop-color: #b593a5 }
+#light stop { stop-color: #85cdff }
+#sun stop { stop-color: #ffffdd }
+#sun stop[offset="1"] { stop-color: #fff3b6 }
+circle[fill="#ffefd3"] { opacity: .18 }
+#bird { stroke: #132b53 }
+#peak stop { stop-color: #304f81 }
+#peak stop[offset=".73"] { stop-color: #415b92 }
+#peak stop[offset="1"] { stop-color: #8392b4 }
+[fill="#fff9ec"], [fill="#fff5df"] { fill: #b8d5f3; opacity: .28 }
+[fill="#f6f8f4"] { fill: #afcff0 }
+[fill="#dce8ef"], [fill="#c4d6e2"] { fill: #6c8dbe }
+[fill="#91b2c3"] { fill: #566f9c }
+[fill="#6a9ab2"] { fill: #374f80 }
+[fill="#416f92"] { fill: #253964 }
+[fill="#295a78"] { fill: #132c50 }
+#water stop { stop-color: #b198ae }
+#water stop[offset=".15"] { stop-color: #5677a6 }
+#water stop[offset=".55"] { stop-color: #274c7e }
+#water stop[offset="1"] { stop-color: #0e244a }
+#reflection stop { stop-color: #fce4b5; stop-opacity: .68 }
+#reflection stop[offset="1"] { stop-opacity: 0 }
+[stroke="#fffce5"] { stroke: #a4d6ef; opacity: .44 }
+[stroke="#26668b"] { stroke: #142f63 }
+[fill="#286181"] { fill: #102545 }
+[fill="#174e6b"] { fill: #0c1b38 }
+[fill="#104464"] { fill: #091834 }
+[fill="#103653"] { fill: #08132a }

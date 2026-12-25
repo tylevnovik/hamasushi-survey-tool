@@ -9,25 +9,34 @@
 
 ## 推荐使用方式
 
-### 方式一：单文件免安装原生程序（Rust / Go 双版本，不用脚本也不用装环境）
+### 方式一：单文件免安装桌面程序（Rust / Go）
 
-提供 **Rust**（约 5.1 MB，源码在 [rust/](rust)）和 **Go**（约 9.5 MB，源码在 [go/](go)）两个单文件版本。网页界面、离线二维码解码库与 HTTP 填答引擎全部打包在**这一个可执行文件里**，**无 Python、无脚本、无外部依赖**：
+**[下载 Windows x64 原生版 · hamasushi-tool.exe](https://github.com/tylevnovik/hamasushi-survey-tool/releases/latest/download/hamasushi-tool.exe)** · [发布说明](https://github.com/tylevnovik/hamasushi-survey-tool/releases/latest) · [SHA-256 校验值](https://github.com/tylevnovik/hamasushi-survey-tool/releases/latest/download/SHA256SUMS.txt)
 
-1. 前往 [Releases 最新版本](https://github.com/tylevnovik/hamasushi-survey-tool/releases/latest) 直接下载对应平台文件（本地编译后也保存在 `dist/`）：
-   - Windows（Rust 版，体积更小）：**`hamasushi-tool.exe`**
-   - Windows（Go 版）：**`hamasushi-tool-go.exe`**
-   - macOS (Apple Silicon) / Linux（Go 跨平台编译版）：**`hamasushi-tool-darwin-arm64`** / **`hamasushi-tool-linux-amd64`**
-2. **双击打开**即可弹出独立桌面窗口：
-   - **直接拖入照片**：把手机拍的小票照片（微信保存的、截图等）拖进窗口；
-   - **Ctrl+V 粘贴**：直接粘贴截图、图片或链接；
-   - **打开摄像头扫码**：小票对准摄像头扫一下；
-   - **双引擎识别与极速填答**：前端（Edge `BarcodeDetector` + 内置 `jsQR`）与原生后端（Rust `rqrr` / Go `gozxing`）双引擎识别小票二维码，约 4~5 秒完成 20 页问卷并显示超大号验证码。
-3. 也支持把小票照片直接拖到 `.exe` 图标上，或命令行运行：
-   ```powershell
-   hamasushi-tool.exe --solve "小票照片.jpg"
-   hamasushi-tool-go.exe --solve "RCN你的小票编号" --json
-   hamasushi-tool-go.exe --lan   # 允许同一 Wi-Fi 下手机访问
-   ```
+双击 `hamasushi-tool.exe` 直接打开 [GPUI Liquid Glass](https://github.com/tylevnovik/gpui-liquid-glass) 原生窗口，默认不启动浏览器或本地 HTTP 服务。界面和二维码识别引擎都在 EXE 内，只有填答问卷需要联网。首次启动跟随系统浅色或深色设置，点标题栏的月亮或太阳即可切换。关闭 Windows 透明效果时使用实色面板。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/desktop-dark.png">
+  <img src="docs/desktop-light.png" alt="滨寿司小票助手的 Windows 原生窗口，可选择小票照片、相机扫码或手动输入" width="820">
+</picture>
+
+| 入口 | 使用方法 |
+| --- | --- |
+| 小票照片 | 将一张小票照片拖到窗口或 EXE 上，也可以用 Ctrl+O 选图，或用 Ctrl+V 粘贴截图。 |
+| 相机扫码 | 点「打开相机」后对准小票底部的二维码。切换标签、按 Esc 或识别成功后会关闭相机。 |
+| 手动输入 | 输入 RCN 编号或粘贴问卷链接，按回车或点「开始填答」。 |
+
+照片和相机画面由本机的 `rqrr` 识别。**识别到滨寿司问卷后自动填答**。窗口显示当前页数和问卷返回的进度。完成后可按 Ctrl+C 复制验证码，再点「下一张」或按 Esc 返回。
+
+原生窗口需要 Windows x64 和 Direct3D 11。程序未做数字签名，可用 `Get-FileHash .\hamasushi-tool.exe -Algorithm SHA256` 核对下载文件。若显卡不支持原生窗口，可用 `--web` 打开原网页界面。[Go 版](go) 继续使用内嵌网页，提供 Windows、macOS (Apple Silicon) 和 Linux 构建。
+
+```powershell
+.\hamasushi-tool.exe --solve "小票照片.jpg"          # 命令行识别并填答
+.\hamasushi-tool.exe --solve "RCN你的小票编号" --json
+.\hamasushi-tool.exe --web                         # 原网页界面
+.\hamasushi-tool.exe --lan                         # 网页模式，允许局域网访问
+.\hamasushi-tool.exe --no-browser --port 8765      # 只启动本地服务
+```
 
 ---
 
@@ -76,7 +85,7 @@ hamasushi-survey-tool/
 │   ├── index.html
 │   └── vendor/jsQR.js
 ├── go/                          # Go 单文件实现（根目录下 go.mod / assets.go 供 //go:embed）
-├── rust/                        # Rust 单文件实现
+├── rust/                        # Rust 原生窗口、命令行与可选网页服务
 ├── python/                      # Python CLI、桌面服务、OpenCV 二维码识别与测试
 ├── scripts/                     # Windows 启动脚本与 PowerShell 免安装版
 └── hamasushi_autofill.user.js   # Tampermonkey 油猴脚本
@@ -95,10 +104,26 @@ go vet ./...
 go test -v ./...
 go build -ldflags="-s -w" -o dist/hamasushi-tool-go.exe ./go
 
-# Rust 编译与单测
+# Windows x64 下构建 Rust 版。需要 rustup、MSVC C++ 构建工具和含 fxc.exe 的 Windows SDK。
+# 进入 rust 目录后，rustup 会按 rust-toolchain.toml 选择工具链。
 cd rust
-cargo test
-cargo build --release
+cargo test --locked
+cargo build --release --locked
+New-Item -ItemType Directory -Force ..\dist | Out-Null
+Copy-Item .\target\release\hamasushi-tool.exe ..\dist\hamasushi-tool.exe
+```
+
+[桌面端代码](rust/src/desktop) 通过 Cargo 固定了玻璃组件库和 D3D11 渲染器的同一 Git 版本，无需手动克隆依赖。可在 Windows 桌面会话中运行以下可选的窗口回放。它会在 `target` 下保存浅色、深色、小窗口和模拟结果截图，不调用相机或提交问卷。
+
+```powershell
+# 在 rust 目录运行
+$env:GLASS_SNAPSHOT = "$PWD\target\preview.png"
+$env:GLASS_VERIFY = "1"
+try {
+    cargo run --locked --features capture
+} finally {
+    Remove-Item Env:GLASS_SNAPSHOT, Env:GLASS_VERIFY
+}
 ```
 
 ---
@@ -108,3 +133,4 @@ cargo build --release
 - 本工具仅用于个人实际消费后的问卷便捷填答辅助，请勿用于恶意刷取或批量滥用行为。
 - 验证码及优惠兑换规则以滨寿司门店与小票实际说明为准。
 - 开源协议：[MIT License](LICENSE)（前端内置二维码解码库 `public/vendor/jsQR.js` 基于 Apache-2.0 协议）
+- 原生窗口使用 GPUI Liquid Glass、修改版 GPUI D3D11 渲染器及 GPUI Kit 图标，详见[第三方许可声明](rust/assets/NOTICE.txt)。

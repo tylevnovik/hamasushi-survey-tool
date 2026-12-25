@@ -35,7 +35,12 @@ fn sel(pattern: &str) -> Selector {
 }
 
 fn clean_text(el: ElementRef<'_>) -> String {
-    el.text().collect::<Vec<_>>().join(" ").split_whitespace().collect::<Vec<_>>().join(" ")
+    el.text()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 fn get_progress(doc: &Html) -> String {
@@ -105,8 +110,15 @@ fn selected_option_value(form: ElementRef<'_>, select_name: &str) -> String {
         return String::new();
     };
     let opt_sel = sel("option");
-    if let Some(selected) = sel_el.select(&opt_sel).find(|o| o.value().attr("selected").is_some()) {
-        return selected.value().attr("value").unwrap_or_default().to_string();
+    if let Some(selected) = sel_el
+        .select(&opt_sel)
+        .find(|o| o.value().attr("selected").is_some())
+    {
+        return selected
+            .value()
+            .attr("value")
+            .unwrap_or_default()
+            .to_string();
     }
     sel_el
         .select(&opt_sel)
@@ -186,10 +198,18 @@ fn build_receipt_payload(form: ElementRef<'_>, receipt: &ReceiptInfo) -> Vec<(St
     if form.select(&sel("select[name='day']")).next().is_some() {
         payload.push(("day".to_string(), day_val));
     }
-    if form.select(&sel("select[name='select_visit_hour']")).next().is_some() {
+    if form
+        .select(&sel("select[name='select_visit_hour']"))
+        .next()
+        .is_some()
+    {
         payload.push(("select_visit_hour".to_string(), hour_val));
     }
-    if form.select(&sel("select[name='select_visit_minute']")).next().is_some() {
+    if form
+        .select(&sel("select[name='select_visit_minute']"))
+        .next()
+        .is_some()
+    {
         payload.push(("select_visit_minute".to_string(), minute_val));
     }
     if rec_inp.is_some() {
@@ -226,7 +246,10 @@ pub fn build_question_payload(
         if !radio_groups.contains_key(name) {
             radio_order.push(name.to_string());
         }
-        radio_groups.entry(name.to_string()).or_default().push(radio);
+        radio_groups
+            .entry(name.to_string())
+            .or_default()
+            .push(radio);
     }
 
     for name in radio_order {
@@ -383,6 +406,15 @@ pub fn solve_survey_http(
     comment: Option<&str>,
     max_pages: usize,
 ) -> Result<SurveyResult, String> {
+    solve_with_progress(raw_input, comment, max_pages, |_, _| {})
+}
+
+pub fn solve_with_progress(
+    raw_input: &str,
+    comment: Option<&str>,
+    max_pages: usize,
+    mut progress: impl FnMut(usize, &str),
+) -> Result<SurveyResult, String> {
     let started = Instant::now();
     let comment_text = comment.unwrap_or(DEFAULT_COMMENT);
     let target_url = normalize_target_url(raw_input)?;
@@ -412,6 +444,7 @@ pub fn solve_survey_http(
 
     for step in 1..=max_pages {
         let doc = Html::parse_document(&html);
+        progress(step, &get_progress(&doc));
         let text = main_text(&doc);
         let text_lower = text.to_lowercase();
         let html_lower = html.to_lowercase();
@@ -427,7 +460,8 @@ pub fn solve_survey_http(
                 final_url: current_url,
                 target_url,
                 receipt_code,
-                page_text_excerpt: "检测到人机验证/CAPTCHA，已停止自动操作，请手动完成。".to_string(),
+                page_text_excerpt: "检测到人机验证/CAPTCHA，已停止自动操作，请手动完成。"
+                    .to_string(),
             });
         }
 

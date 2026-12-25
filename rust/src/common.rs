@@ -122,12 +122,17 @@ pub fn normalize_target_url(raw: &str) -> Result<String, String> {
     if cleaned.starts_with("http://") || cleaned.starts_with("https://") {
         return Ok(cleaned.to_string());
     }
-    Ok(format!("{BASE_SURVEY_URL}/{}", cleaned.trim_start_matches('/')))
+    Ok(format!(
+        "{BASE_SURVEY_URL}/{}",
+        cleaned.trim_start_matches('/')
+    ))
 }
 
 pub fn extract_receipt_from_url(raw_url: &str) -> String {
     if let Ok(parsed) = Url::parse(raw_url)
-        && let Some(last) = parsed.path_segments().and_then(|s| s.filter(|p| !p.is_empty()).next_back())
+        && let Some(last) = parsed
+            .path_segments()
+            .and_then(|mut s| s.rfind(|p| !p.is_empty()))
         && last.to_uppercase().starts_with("RCN")
     {
         return last.to_string();
@@ -202,11 +207,11 @@ pub fn extract_code_from_text(text: &str) -> Option<String> {
     static RE1: OnceLock<Regex> = OnceLock::new();
     static RE2: OnceLock<Regex> = OnceLock::new();
     let re1 = RE1.get_or_init(|| {
-        Regex::new(r"(?i)(?:验证码|调查编号|确认编号|兑换码|编号|Code)[：:\s]*([A-Za-z0-9-]{4,24})").unwrap()
+        Regex::new(r"(?i)(?:验证码|调查编号|确认编号|兑换码|编号|Code)[：:\s]*([A-Za-z0-9-]{4,24})")
+            .unwrap()
     });
-    let re2 = RE2.get_or_init(|| {
-        Regex::new(r"(?i)(?:NO\.?|Number)[：:\s]*([A-Za-z0-9-]{4,24})").unwrap()
-    });
+    let re2 = RE2
+        .get_or_init(|| Regex::new(r"(?i)(?:NO\.?|Number)[：:\s]*([A-Za-z0-9-]{4,24})").unwrap());
 
     for re in [re1, re2] {
         if let Some(caps) = re.captures(text) {
