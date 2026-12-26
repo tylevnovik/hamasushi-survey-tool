@@ -3,7 +3,7 @@ Copyright 2026 GPUI Liquid Glass contributors
 
 This distribution contains modified source from gpui_renderer_d3d11 0.3.0.
 Copyright 2022 - 2025 Zed Industries, Inc.
-See vendor/gpui_renderer_d3d11/LICENSE-APACHE and the renderer README.
+See https://github.com/tylevnovik/gpui-liquid-glass/tree/v0.3.1/vendor/gpui_renderer_d3d11
 
 The examples use icons from GPUI Kit Assets. The Lucide and Feather notices
 for these assets are reproduced in docs/LICENSE-LUCIDE.

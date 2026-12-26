@@ -13,7 +13,7 @@
 
 **[下载 Windows x64 原生版 · hamasushi-tool.exe](https://github.com/tylevnovik/hamasushi-survey-tool/releases/latest/download/hamasushi-tool.exe)** · [发布说明](https://github.com/tylevnovik/hamasushi-survey-tool/releases/latest) · [SHA-256 校验值](https://github.com/tylevnovik/hamasushi-survey-tool/releases/latest/download/SHA256SUMS.txt)
 
-双击 `hamasushi-tool.exe` 直接打开 [GPUI Liquid Glass](https://github.com/tylevnovik/gpui-liquid-glass) 原生窗口，默认不启动浏览器或本地 HTTP 服务。界面和二维码识别引擎都在 EXE 内，只有填答问卷需要联网。首次启动跟随系统浅色或深色设置，点标题栏的月亮或太阳即可切换。关闭 Windows 透明效果时使用实色面板。
+双击 `hamasushi-tool.exe` 直接打开 [GPUI Liquid Glass](https://github.com/tylevnovik/gpui-liquid-glass) 原生窗口，默认不启动浏览器或本地 HTTP 服务。界面和二维码识别引擎都在 EXE 内，只有填答问卷需要联网。Windows 原生版 1.6.1 使用 [GPUI Liquid Glass 0.3.1](https://github.com/tylevnovik/gpui-liquid-glass/releases/tag/v0.3.1)，在非整数显示缩放下按实际显示位置切换输入标签。原生界面无需 WebView2。首次启动跟随系统浅色或深色设置，点标题栏的月亮或太阳即可切换。关闭 Windows 透明效果时使用实色面板。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/desktop-dark.png">

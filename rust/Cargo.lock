@@ -2904,9 +2904,9 @@ dependencies = [
 
 [[package]]
 name = "gpui-kit"
-version = "1.0.0"
+version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2b2797e88b77e930850d93578ae78d0d650e77a0a586bb05e0b8a275aeb9ab31"
+checksum = "431e4389c1a6e6b03f0b0f594c23e414071e800cf7a4b0c5c9ae44de20ac2ce7"
 dependencies = [
  "gpui",
  "gpui-base",
@@ -2937,13 +2937,15 @@ dependencies = [
 
 [[package]]
 name = "gpui-liquid-glass"
-version = "0.1.0"
-source = "git+https://github.com/tylevnovik/gpui-liquid-glass?rev=abe851adacbd31e498b55bd89a39eb5d5f6a7d4c#abe851adacbd31e498b55bd89a39eb5d5f6a7d4c"
+version = "0.3.1"
+source = "git+https://github.com/tylevnovik/gpui-liquid-glass?rev=ee32ed7073d0a63c375764321879bee91573c8db#ee32ed7073d0a63c375764321879bee91573c8db"
 dependencies = [
  "anyhow",
+ "embed-resource",
  "gpui-kit",
  "gpui_renderer_d3d11",
  "raw-window-handle",
+ "time",
  "windows 0.62.2",
 ]
 
@@ -3249,7 +3251,7 @@ dependencies = [
 [[package]]
 name = "gpui_renderer_d3d11"
 version = "0.3.0"
-source = "git+https://github.com/tylevnovik/gpui-liquid-glass?rev=abe851adacbd31e498b55bd89a39eb5d5f6a7d4c#abe851adacbd31e498b55bd89a39eb5d5f6a7d4c"
+source = "git+https://github.com/tylevnovik/gpui-liquid-glass?rev=ee32ed7073d0a63c375764321879bee91573c8db#ee32ed7073d0a63c375764321879bee91573c8db"
 dependencies = [
  "anyhow",
  "etagere 0.2.15",
@@ -3384,7 +3386,7 @@ dependencies = [
 
 [[package]]
 name = "hamasushi-tool"
-version = "1.6.0"
+version = "1.6.1"
 dependencies = [
  "async-channel",
  "base64 0.22.1",
